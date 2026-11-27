@@ -1133,8 +1133,13 @@ int APS5_VABI _ZNK6icu_685Edits8Iterator9oldLengthEv_nid_postfix() {
     NotImplemented_nid_no_patch(__func__);
 }
 
-int APS5_VABI ures_getVersion_nid_postfix() {
-    NotImplemented_nid_no_patch(__func__);
+void APS5_VABI ures_getVersion_nid_postfix(const UResourceBundle* resB, std::uint8_t* versionInfo) {
+    if (resB) {
+        GuestReadableOrThrow(resB, sizeof(*resB));
+        GuestWritableOrThrow(const_cast<UResourceBundle*>(resB), sizeof(*resB));
+    }
+    if (!versionInfo) APS5_INVALID_ARG_EX;
+    ures_getVersion(resB, versionInfo);
 }
 
 int APS5_VABI uprv_getStaticCurrencyName_nid_postfix() {
@@ -1687,8 +1692,19 @@ int APS5_VABI sceIcuLegacyUnknown_CoyVOlkpxY4_nid_no_patch() {
 }
 APS5_EXPORT("CoyVOlkpxY4", sceIcuLegacyUnknown_CoyVOlkpxY4_nid_no_patch);
 
-int APS5_VABI ures_getNextString_nid_postfix() {
-    NotImplemented_nid_no_patch(__func__);
+const char16_t* APS5_VABI ures_getNextString_nid_postfix(UResourceBundle* resB, std::int32_t* len,
+                                                         const char** key, std::int32_t* status) {
+    if (resB) {
+        GuestReadableOrThrow(resB, sizeof(*resB));
+        GuestWritableOrThrow(resB, sizeof(*resB));
+    }
+    if (len) GuestWritableOrThrow(len, sizeof(*len));
+    if (key) GuestWritableOrThrow(reinterpret_cast<void*>(const_cast<const char**>(key)), sizeof(*key));
+    if (status) {
+        GuestReadableOrThrow(status, sizeof(*status));
+        GuestWritableOrThrow(status, sizeof(*status));
+    }
+    return ures_getNextString(resB, len, key, reinterpret_cast<UErrorCode*>(status));
 }
 
 int APS5_VABI sceIcuLegacyUnknown_CrWRhCMUKg4_nid_no_patch() {
@@ -1805,8 +1821,18 @@ int APS5_VABI _ZN6icu_6816ReorderingBuffer12appendZeroCCEiR10UErrorCode_nid_post
     NotImplemented_nid_no_patch(__func__);
 }
 
-int APS5_VABI ures_getNextResource_nid_postfix() {
-    NotImplemented_nid_no_patch(__func__);
+UResourceBundle* APS5_VABI ures_getNextResource_nid_postfix(UResourceBundle* resB, UResourceBundle* fillIn,
+                                                            std::int32_t* status) {
+    if (resB) {
+        GuestReadableOrThrow(resB, sizeof(*resB));
+        GuestWritableOrThrow(resB, sizeof(*resB));
+    }
+    if (fillIn) GuestWritableOrThrow(fillIn, sizeof(*fillIn));
+    if (status) {
+        GuestReadableOrThrow(status, sizeof(*status));
+        GuestWritableOrThrow(status, sizeof(*status));
+    }
+    return ures_getNextResource(resB, fillIn, reinterpret_cast<UErrorCode*>(status));
 }
 
 int APS5_VABI _ZNK6icu_6811Normalizer213normalizeUTF8EjNS_11StringPieceERNS_8ByteSinkEPNS_5EditsER10UErrorCode_nid_postfix() {
@@ -2091,8 +2117,12 @@ int APS5_VABI ucnv_getCCSID_nid_postfix() {
     NotImplemented_nid_no_patch(__func__);
 }
 
-int APS5_VABI ures_resetIterator_nid_postfix() {
-    NotImplemented_nid_no_patch(__func__);
+void APS5_VABI ures_resetIterator_nid_postfix(UResourceBundle* resB) {
+    if (resB) {
+        GuestReadableOrThrow(resB, sizeof(*resB));
+        GuestWritableOrThrow(resB, sizeof(*resB));
+    }
+    ures_resetIterator(resB);
 }
 
 int APS5_VABI _ZNK6icu_6810CharString8containsENS_11StringPieceE_nid_postfix() {
@@ -2782,8 +2812,33 @@ int APS5_VABI _ZNK6icu_689LocaleKey6prefixERNS_13UnicodeStringE_nid_postfix() {
     NotImplemented_nid_no_patch(__func__);
 }
 
-int APS5_VABI ures_getValueWithFallback_nid_postfix() {
-    NotImplemented_nid_no_patch(__func__);
+void APS5_VABI ures_getValueWithFallback_nid_postfix(const UResourceBundle* bundle, const char* path,
+                                                     UResourceBundle* tempFillIn, void* value,
+                                                     std::int32_t* errorCode) {
+    if (!errorCode) APS5_INVALID_ARG_EX;
+    {
+        const int savedErrno = errno;
+        std::int32_t incoming = 0;
+        const bool readable = GuestCopyIn_nid_no_patch(&incoming, errorCode, sizeof(incoming));
+        errno = savedErrno;
+        if (!readable) APS5_INVALID_ARG_EX;
+        GuestWritableOrThrow(errorCode, sizeof(*errorCode));
+        if (U_FAILURE(static_cast<UErrorCode>(incoming))) {
+            ures_getValueWithFallback(bundle, path, tempFillIn,
+                                      *reinterpret_cast<icu::ResourceDataValue*>(value),
+                                      *reinterpret_cast<UErrorCode*>(errorCode));
+            return;
+        }
+    }
+    if (!bundle) APS5_INVALID_ARG_EX;
+    if (!value) APS5_INVALID_ARG_EX;
+    GuestReadableOrThrow(bundle, sizeof(*bundle));
+    if (path) GuestString(path);
+    if (tempFillIn) GuestWritableOrThrow(tempFillIn, sizeof(*tempFillIn));
+    GuestWritableOrThrow(value, sizeof(icu::ResourceDataValue));
+    ures_getValueWithFallback(bundle, path, tempFillIn,
+                              *reinterpret_cast<icu::ResourceDataValue*>(value),
+                              *reinterpret_cast<UErrorCode*>(errorCode));
 }
 
 int APS5_VABI _ZN6icu_6816LocaleKeyFactoryC2EiRKNS_13UnicodeStringE_nid_postfix() {
@@ -2802,8 +2857,17 @@ int APS5_VABI _ZN6icu_6810CharString6appendERKS0_R10UErrorCode_nid_postfix() {
     NotImplemented_nid_no_patch(__func__);
 }
 
-int APS5_VABI ures_getByKeyWithFallback_nid_postfix() {
-    NotImplemented_nid_no_patch(__func__);
+UResourceBundle* APS5_VABI ures_getByKeyWithFallback_nid_postfix(const UResourceBundle* resB, const char* inKey,
+                                                                  UResourceBundle* fillIn, std::int32_t* status) {
+    if (!inKey) APS5_INVALID_ARG_EX;
+    GuestString(inKey);
+    if (resB) GuestReadableOrThrow(resB, sizeof(*resB));
+    if (fillIn) GuestWritableOrThrow(fillIn, sizeof(*fillIn));
+    if (status) {
+        GuestReadableOrThrow(status, sizeof(*status));
+        GuestWritableOrThrow(status, sizeof(*status));
+    }
+    return ures_getByKeyWithFallback(resB, inKey, fillIn, reinterpret_cast<UErrorCode*>(status));
 }
 
 int APS5_VABI sceIcuLegacyUnknown_OCjPaqrINAc_nid_no_patch() {
@@ -3478,8 +3542,12 @@ int APS5_VABI _ZNK6icu_6815Normalizer2Impl7isMaybeEt_nid_postfix() {
     NotImplemented_nid_no_patch(__func__);
 }
 
-int APS5_VABI ures_getVersionNumber_nid_postfix() {
-    NotImplemented_nid_no_patch(__func__);
+const char* APS5_VABI ures_getVersionNumber_nid_postfix(const UResourceBundle* resourceBundle) {
+    if (resourceBundle) {
+        GuestReadableOrThrow(resourceBundle, sizeof(*resourceBundle));
+        GuestWritableOrThrow(const_cast<UResourceBundle*>(resourceBundle), sizeof(*resourceBundle));
+    }
+    return ures_getVersionNumber(resourceBundle);
 }
 
 int APS5_VABI _ZN6icu_6823StringCharacterIteratorC2Ev_nid_postfix() {
